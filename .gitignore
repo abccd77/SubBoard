@@ -1,0 +1,30 @@
+# Build artifacts & logs
+build/
+*.app/
+*.appex/
+*.dSYM/
+*.log
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+
+# Editors & IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Local user data (never commit personal ledgers)
+subscriptions.json
+config.json
+widget_state.json
