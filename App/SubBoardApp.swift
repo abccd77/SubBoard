@@ -78,23 +78,64 @@ final class AppViewModel: ObservableObject {
         }
     }
 
+    func registerOpenWindowAction(_ action: @escaping () -> Void) {
+        guard fallbackMainWindow == nil else { return }
+        openMainWindowAction = action
+    }
+
+    private func existingMainWindow() -> NSWindow? {
+        if let fallback = fallbackMainWindow {
+            return fallback
+        }
+        return NSApp.windows.first { win in
+            !(win is NSPanel) && win.title == "SubBoard"
+        }
+    }
+
+    private func deduplicateMainWindows(keeping primary: NSWindow? = nil) {
+        let mainWindows = NSApp.windows.filter { win in
+            !(win is NSPanel) && win.title == "SubBoard"
+        }
+        guard mainWindows.count > 1 else { return }
+        let keep = primary ?? fallbackMainWindow ?? mainWindows.first
+        for win in mainWindows where win !== keep {
+            win.orderOut(nil)
+            win.close()
+        }
+    }
+
+    private func bringWindowToFront(_ win: NSWindow) {
+        if win.isMiniaturized {
+            win.deminiaturize(nil)
+        }
+        NSApp.activate(ignoringOtherApps: true)
+        win.orderFrontRegardless()
+        win.makeKeyAndOrderFront(nil)
+    }
+
     func openMainWindow(section: AppSection) {
         selectedSection = section
+
+        // Always reuse an already-created main window instead of spawning a second one
+        if let existing = existingMainWindow() {
+            deduplicateMainWindows(keeping: existing)
+            bringWindowToFront(existing)
+            return
+        }
+
         if let openAction = openMainWindowAction {
             openAction()
             NSApp.activate(ignoringOtherApps: true)
-            if let win = NSApp.windows.first(where: { !($0 is NSPanel) && $0.title == "SubBoard" }) {
-                win.orderFrontRegardless()
-                win.makeKeyAndOrderFront(nil)
+            DispatchQueue.main.async { [weak self] in
+                guard let self else { return }
+                if let win = self.existingMainWindow() {
+                    self.deduplicateMainWindows(keeping: win)
+                    self.bringWindowToFront(win)
+                }
             }
             return
         }
-        if let existing = fallbackMainWindow ?? NSApp.windows.first(where: { !($0 is NSPanel) && $0.title == "SubBoard" }) {
-            NSApp.activate(ignoringOtherApps: true)
-            existing.orderFrontRegardless()
-            existing.makeKeyAndOrderFront(nil)
-            return
-        }
+
         let hostingController = NSHostingController(rootView: MainContentView(viewModel: self))
         let win = NSWindow(
             contentRect: NSRect(x: 0, y: 0, width: 1120, height: 740),
@@ -108,9 +149,7 @@ final class AppViewModel: ObservableObject {
         win.contentViewController = hostingController
         win.center()
         fallbackMainWindow = win
-        NSApp.activate(ignoringOtherApps: true)
-        win.orderFrontRegardless()
-        win.makeKeyAndOrderFront(nil)
+        bringWindowToFront(win)
     }
 
     func syncDesktopStackOnLaunch() {
@@ -191,23 +230,25 @@ final class AppViewModel: ObservableObject {
     func handleURL(_ url: URL) {
         guard url.scheme?.lowercased() == "subboard" else { return }
         let target = (url.host ?? url.pathComponents.dropFirst().first ?? "").lowercased()
+        let section: AppSection
         switch target {
         case "stats", "statistics", "charts":
-            selectedSection = .stats
+            section = .stats
         case "calendar", "billing":
-            selectedSection = .calendar
+            section = .calendar
         case "settings", "preferences":
-            selectedSection = .settings
+            section = .settings
         case "subscriptions", "list", "":
-            selectedSection = .subscriptions
+            section = .subscriptions
         default:
-            selectedSection = .subscriptions
+            section = .subscriptions
         }
-        NSApp.activate(ignoringOtherApps: true)
-        DispatchQueue.main.async {
-            NSApp.activate(ignoringOtherApps: true)
-            if let win = NSApp.windows.first(where: { !($0 is NSPanel) && $0.title == "SubBoard" }) {
-                win.makeKeyAndOrderFront(nil)
+        openMainWindow(section: section)
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            if let win = self.existingMainWindow() {
+                self.deduplicateMainWindows(keeping: win)
+                self.bringWindowToFront(win)
             }
         }
     }
@@ -441,7 +482,7 @@ private struct MenuBarMenuContent: View {
     }
 
     private func openMainWindow(section: AppSection) {
-        viewModel.openMainWindowAction = { openWindow(id: "main") }
+        viewModel.registerOpenWindowAction { openWindow(id: "main") }
         viewModel.openMainWindow(section: section)
     }
 }
@@ -491,7 +532,7 @@ struct MainContentView: View {
         }
         .navigationSplitViewColumnWidth(min: 218, ideal: 238, max: 276)
         .onAppear {
-            viewModel.openMainWindowAction = { openWindow(id: "main") }
+            viewModel.registerOpenWindowAction { openWindow(id: "main") }
             viewModel.syncDesktopStackOnLaunch()
         }
     }
