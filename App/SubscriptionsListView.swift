@@ -547,7 +547,7 @@ struct AddEditSubscriptionSheet: View {
                 .padding(20)
             }
         }
-        .frame(width: 680, height: 660)
+        .frame(width: 690, height: 700)
     }
 
     private var presetLibrarySection: some View {
@@ -580,12 +580,10 @@ struct AddEditSubscriptionSheet: View {
             .padding(.vertical, 7)
             .background(Color.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
 
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 6) {
-                    presetFilterChip(id: "ALL", label: L10n.t("field.allCategories", lang: lang))
-                    ForEach(BrandCatalog.categories, id: \.self) { cat in
-                        presetFilterChip(id: cat, label: L10n.categoryLabel(cat, lang: lang))
-                    }
+            ChipFlowLayout(horizontalSpacing: 6, verticalSpacing: 6) {
+                presetFilterChip(id: "ALL", label: L10n.t("field.allCategories", lang: lang))
+                ForEach(BrandCatalog.categories, id: \.self) { cat in
+                    presetFilterChip(id: cat, label: L10n.categoryLabel(cat, lang: lang))
                 }
             }
 
@@ -595,33 +593,39 @@ struct AddEditSubscriptionSheet: View {
                     .foregroundStyle(.secondary)
                     .padding(.vertical, 8)
             } else {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 9) {
+                ScrollView(.vertical, showsIndicators: true) {
+                    LazyVGrid(
+                        columns: Array(repeating: GridItem(.flexible(), spacing: 9), count: 3),
+                        spacing: 9
+                    ) {
                         ForEach(filteredPresets) { preset in
                             let isSelected = brandId == preset.id
                             Button {
                                 applyPreset(preset)
                             } label: {
                                 HStack(spacing: 9) {
-                                    BrandBadgeView(preset: preset, size: 32)
+                                    BrandBadgeView(preset: preset, size: 30)
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text(preset.name)
-                                            .font(.system(size: 12.5, weight: .semibold))
+                                            .font(.system(size: 12, weight: .semibold))
                                             .foregroundStyle(.primary)
                                             .lineLimit(1)
                                         Text("\(SupportedCurrency.format(preset.defaultPrice, currency: preset.defaultCurrency))\(L10n.cycleShortSuffix(preset.defaultCycle, lang: lang))")
                                             .font(.system(size: 10.5))
                                             .foregroundStyle(.secondary)
+                                            .lineLimit(1)
                                     }
+                                    Spacer(minLength: 0)
                                 }
-                                .padding(.horizontal, 11)
-                                .padding(.vertical, 8)
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 7)
+                                .frame(maxWidth: .infinity, alignment: .leading)
                                 .background(
-                                    isSelected ? preset.accentColor.opacity(0.14) : Color(nsColor: .controlBackgroundColor),
-                                    in: RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                    isSelected ? preset.accentColor.opacity(0.16) : Color(nsColor: .controlBackgroundColor),
+                                    in: RoundedRectangle(cornerRadius: 11, style: .continuous)
                                 )
                                 .overlay(
-                                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                    RoundedRectangle(cornerRadius: 11, style: .continuous)
                                         .strokeBorder(
                                             isSelected ? preset.accentColor : Color.primary.opacity(0.07),
                                             lineWidth: isSelected ? 1.5 : 1
@@ -631,8 +635,14 @@ struct AddEditSubscriptionSheet: View {
                             .buttonStyle(.plain)
                         }
                     }
-                    .padding(.vertical, 2)
+                    .padding(6)
                 }
+                .frame(height: 176)
+                .background(Color.primary.opacity(0.03), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .strokeBorder(Color.primary.opacity(0.06), lineWidth: 1)
+                )
             }
         }
     }
@@ -649,39 +659,36 @@ struct AddEditSubscriptionSheet: View {
                     .foregroundStyle(.secondary)
             }
 
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    ForEach(preset.tiers) { tier in
-                        let isSelected = selectedTierId == tier.id
-                        Button {
-                            applyTier(tier, preset: preset)
-                        } label: {
-                            HStack(spacing: 6) {
-                                Text(tier.displayName(lang: lang))
-                                    .font(.system(size: 12, weight: .semibold))
-                                Text(tier.formattedPrice(lang: lang))
-                                    .font(.system(size: 11.5, weight: .medium, design: .rounded))
-                                    .foregroundStyle(isSelected ? .white.opacity(0.9) : .secondary)
-                            }
-                            .foregroundStyle(isSelected ? .white : .primary)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 7)
-                            .background(
-                                isSelected ? preset.accentColor : Color(nsColor: .controlBackgroundColor),
-                                in: Capsule()
-                            )
-                            .overlay(
-                                Capsule()
-                                    .strokeBorder(
-                                        isSelected ? preset.accentColor : Color.primary.opacity(0.09),
-                                        lineWidth: 1
-                                    )
-                            )
+            ChipFlowLayout(horizontalSpacing: 8, verticalSpacing: 8) {
+                ForEach(preset.tiers) { tier in
+                    let isSelected = selectedTierId == tier.id
+                    Button {
+                        applyTier(tier, preset: preset)
+                    } label: {
+                        HStack(spacing: 6) {
+                            Text(tier.displayName(lang: lang))
+                                .font(.system(size: 12, weight: .semibold))
+                            Text(tier.formattedPrice(lang: lang))
+                                .font(.system(size: 11.5, weight: .medium, design: .rounded))
+                                .foregroundStyle(isSelected ? .white.opacity(0.9) : .secondary)
                         }
-                        .buttonStyle(.plain)
+                        .foregroundStyle(isSelected ? .white : .primary)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 7)
+                        .background(
+                            isSelected ? preset.accentColor : Color(nsColor: .controlBackgroundColor),
+                            in: Capsule()
+                        )
+                        .overlay(
+                            Capsule()
+                                .strokeBorder(
+                                    isSelected ? preset.accentColor : Color.primary.opacity(0.09),
+                                    lineWidth: 1
+                                )
+                        )
                     }
+                    .buttonStyle(.plain)
                 }
-                .padding(.vertical, 2)
             }
         }
         .padding(12)
@@ -938,5 +945,54 @@ struct AddEditSubscriptionSheet: View {
             customIconSymbol: trimmedIcon.isEmpty ? nil : trimmedIcon
         )
         onSave(item)
+    }
+}
+
+// MARK: - Wrapping Flow Layout for Category & Tier Chips
+
+private struct ChipFlowLayout: Layout {
+    var horizontalSpacing: CGFloat = 6
+    var verticalSpacing: CGFloat = 6
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let maxWidth = proposal.width ?? .infinity
+        var currentX: CGFloat = 0
+        var currentY: CGFloat = 0
+        var lineHeight: CGFloat = 0
+        var usedWidth: CGFloat = 0
+
+        for subview in subviews {
+            let size = subview.sizeThatFits(.unspecified)
+            if currentX > 0 && currentX + size.width > maxWidth {
+                currentX = 0
+                currentY += lineHeight + verticalSpacing
+                lineHeight = 0
+            }
+            usedWidth = max(usedWidth, currentX + size.width)
+            currentX += size.width + horizontalSpacing
+            lineHeight = max(lineHeight, size.height)
+        }
+        return CGSize(width: min(usedWidth, maxWidth), height: currentY + lineHeight)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var currentX = bounds.minX
+        var currentY = bounds.minY
+        var lineHeight: CGFloat = 0
+
+        for subview in subviews {
+            let size = subview.sizeThatFits(.unspecified)
+            if currentX > bounds.minX && currentX + size.width > bounds.maxX {
+                currentX = bounds.minX
+                currentY += lineHeight + verticalSpacing
+                lineHeight = 0
+            }
+            subview.place(
+                at: CGPoint(x: currentX, y: currentY),
+                proposal: ProposedViewSize(width: size.width, height: size.height)
+            )
+            currentX += size.width + horizontalSpacing
+            lineHeight = max(lineHeight, size.height)
+        }
     }
 }
