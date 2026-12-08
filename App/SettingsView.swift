@@ -211,10 +211,27 @@ struct SettingsView: View {
 
                     Divider()
 
-                    HStack {
+                    HStack(spacing: 12) {
                         Text(L10n.t("settings.exchangeRates", lang: lang))
                             .font(.system(size: 13, weight: .medium))
                         Spacer()
+                        Button {
+                            viewModel.fetchLiveExchangeRates()
+                        } label: {
+                            HStack(spacing: 4) {
+                                if viewModel.isFetchingRates {
+                                    ProgressView()
+                                        .controlSize(.mini)
+                                } else {
+                                    Image(systemName: "arrow.triangle.2.circlepath")
+                                }
+                                Text(L10n.isChinese(lang) ? "刷新实时汇率" : "Fetch Live Rates")
+                            }
+                        }
+                        .font(.system(size: 12))
+                        .buttonStyle(.link)
+                        .disabled(viewModel.isFetchingRates)
+
                         Button(L10n.isChinese(lang) ? "恢复默认汇率" : "Reset Default Rates") {
                             viewModel.resetExchangeRates()
                         }

@@ -283,6 +283,7 @@ public enum L10n {
         case "Cloud", "云服务", "云服务与开发": return zhMode ? "云存储" : "Cloud"
         case "Shopping", "购物生活", "电商生活": return zhMode ? "购物生活" : "Shopping"
         case "Dev", "开发与设计": return zhMode ? "开发设计" : "Dev"
+        case "Social", "社交", "社交社区": return zhMode ? "社交社区" : "Social"
         case "Gaming", "游戏": return zhMode ? "游戏" : "Gaming"
         case "Other", "其他": return zhMode ? "其他" : "Other"
         default: return category

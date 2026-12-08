@@ -79,6 +79,7 @@ struct SubscriptionsListView: View {
                 existing: nil,
                 lang: lang,
                 defaultCurrency: baseCurrency,
+                rates: rates,
                 onSave: { newItem in
                     viewModel.addOrUpdate(newItem)
                     showAddSheet = false
@@ -93,6 +94,7 @@ struct SubscriptionsListView: View {
                 existing: item,
                 lang: lang,
                 defaultCurrency: baseCurrency,
+                rates: rates,
                 onSave: { updated in
                     viewModel.addOrUpdate(updated)
                     editingItem = nil
@@ -400,6 +402,7 @@ struct AddEditSubscriptionSheet: View {
     let existing: SubscriptionItem?
     let lang: String
     let defaultCurrency: String
+    let rates: [String: Double]
     let onSave: (SubscriptionItem) -> Void
     let onCancel: () -> Void
 
@@ -439,12 +442,14 @@ struct AddEditSubscriptionSheet: View {
         existing: SubscriptionItem?,
         lang: String,
         defaultCurrency: String,
+        rates: [String: Double],
         onSave: @escaping (SubscriptionItem) -> Void,
         onCancel: @escaping () -> Void
     ) {
         self.existing = existing
         self.lang = lang
         self.defaultCurrency = defaultCurrency
+        self.rates = rates
         self.onSave = onSave
         self.onCancel = onCancel
 
@@ -578,7 +583,7 @@ struct AddEditSubscriptionSheet: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 6) {
                     presetFilterChip(id: "ALL", label: L10n.t("field.allCategories", lang: lang))
-                    ForEach(BrandCatalog.categories.filter { $0 != "Other" }, id: \.self) { cat in
+                    ForEach(BrandCatalog.categories, id: \.self) { cat in
                         presetFilterChip(id: cat, label: L10n.categoryLabel(cat, lang: lang))
                     }
                 }
@@ -732,7 +737,32 @@ struct AddEditSubscriptionSheet: View {
                             .textFieldStyle(.roundedBorder)
                             .frame(width: 110)
 
-                        Picker("", selection: $currency) {
+                        Picker("", selection: Binding(
+                            get: { currency },
+                            set: { newCurrency in
+                                let oldCurrency = currency
+                                currency = newCurrency
+                                if oldCurrency.uppercased() != newCurrency.uppercased() {
+                                    let cleaned = priceText
+                                        .trimmingCharacters(in: .whitespacesAndNewlines)
+                                        .replacingOccurrences(of: ",", with: "")
+                                    if let currentPrice = Double(cleaned), currentPrice > 0 {
+                                        let converted = SupportedCurrency.convert(
+                                            currentPrice,
+                                            from: oldCurrency,
+                                            to: newCurrency,
+                                            rates: rates
+                                        )
+                                        let isZeroDecimal = SupportedCurrency(rawValue: newCurrency.uppercased())?.zeroDecimal ?? false
+                                        if isZeroDecimal {
+                                            priceText = String(format: "%.0f", converted.rounded())
+                                        } else {
+                                            priceText = Self.formatEditableNumber((converted * 100).rounded() / 100)
+                                        }
+                                    }
+                                }
+                            }
+                        )) {
                             ForEach(SupportedCurrency.allCases) { curr in
                                 Text("\(curr.rawValue) (\(curr.symbol))").tag(curr.rawValue)
                             }

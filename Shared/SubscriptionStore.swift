@@ -384,6 +384,7 @@ public enum SubscriptionStore {
         case "Cloud", "云服务", "云服务与开发": return "Cloud"
         case "Shopping", "购物生活", "电商生活": return "Shopping"
         case "Dev", "开发与设计": return "Dev"
+        case "Social", "社交", "社交社区": return "Social"
         case "Gaming", "游戏": return "Gaming"
         case "Other", "其他", "": return "Other"
         default: return raw
@@ -399,6 +400,7 @@ public enum SubscriptionStore {
         case "Cloud": return "#5856D6"
         case "Shopping": return "#FF9500"
         case "Dev": return "#AF52DE"
+        case "Social": return "#1DA1F2"
         case "Gaming": return "#30D158"
         default: return "#8E8E93"
         }

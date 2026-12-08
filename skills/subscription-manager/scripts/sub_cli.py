@@ -25,16 +25,16 @@ DEFAULT_DATA_FILE = DEFAULT_DIR / "subscriptions.json"
 
 DEFAULT_RATES: Dict[str, float] = {
     "CNY": 1.0,
-    "USD": 7.25,
-    "HKD": 0.93,
-    "EUR": 7.85,
-    "GBP": 9.15,
-    "JPY": 0.048,
-    "TWD": 0.225,
-    "SGD": 5.40,
-    "KRW": 0.0052,
-    "TRY": 0.21,
-    "NGN": 0.0046,
+    "USD": 6.68,
+    "HKD": 0.853,
+    "EUR": 7.25,
+    "GBP": 8.67,
+    "JPY": 0.0416,
+    "TWD": 0.202,
+    "SGD": 5.17,
+    "KRW": 0.0051,
+    "TRY": 0.16,
+    "NGN": 0.0042,
 }
 
 CURRENCY_SYMBOLS: Dict[str, str] = {

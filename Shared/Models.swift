@@ -186,18 +186,18 @@ public enum SupportedCurrency: String, Codable, CaseIterable, Identifiable, Send
         }
     }
 
-    /// Default exchange rate to CNY (1 unit of currency = X CNY).
+    /// Default exchange rate to CNY (1 unit of currency = X CNY, updated 2026-12-08).
     public var defaultRateToCNY: Double {
         switch self {
         case .CNY: return 1.0
-        case .USD: return 7.25
-        case .HKD: return 0.93
-        case .EUR: return 7.85
-        case .GBP: return 9.15
-        case .JPY: return 0.048
-        case .TWD: return 0.225
-        case .SGD: return 5.40
-        case .KRW: return 0.0052
+        case .USD: return 6.68
+        case .HKD: return 0.853
+        case .EUR: return 7.25
+        case .GBP: return 8.67
+        case .JPY: return 0.0416
+        case .TWD: return 0.202
+        case .SGD: return 5.17
+        case .KRW: return 0.0051
         }
     }
 
@@ -693,10 +693,19 @@ public struct BrandPreset: Identifiable, Hashable, Sendable {
 
 public enum BrandCatalog {
     public static let categories: [String] = [
-        "AI", "Music", "Video", "Apple", "Cloud", "Shopping", "Dev", "Gaming", "Other"
+        "AI", "Social", "Music", "Video", "Apple", "Cloud", "Shopping", "Dev", "Gaming", "Other"
     ]
 
-    public static let presets: [BrandPreset] = [
+    public static let presets: [BrandPreset] =
+        corePresets
+        + expandedAIPresets
+        + socialPresets
+        + expandedMediaPresets
+        + expandedCloudPresets
+        + expandedDevPresets
+        + expandedLifePresets
+
+    private static let corePresets: [BrandPreset] = [
         // MARK: AI
         BrandPreset(
             id: "chatgpt",
@@ -1224,6 +1233,614 @@ public enum BrandCatalog {
             gradientHexes: ["#001B4D", "#00439C", "#0070D1"],
             textHex: "#FFFFFF",
             accentHex: "#0070D1"
+        )
+    ]
+
+    private static let expandedAIPresets: [BrandPreset] = [
+        // MARK: Expanded Global & Domestic AI
+        BrandPreset(
+            id: "perplexity",
+            name: "Perplexity Pro",
+            aliases: ["perplexity", "pplx", "perplexity pro", "perplexity max"],
+            category: "AI",
+            tiers: [
+                BrandTier(id: "pro", nameZh: "Pro 月付", nameEn: "Pro Monthly", price: 20, currency: "USD", cycle: .monthly),
+                BrandTier(id: "pro_yearly", nameZh: "Pro 年付", nameEn: "Pro Yearly", price: 200, currency: "USD", cycle: .yearly),
+                BrandTier(id: "max", nameZh: "Max", nameEn: "Max", price: 200, currency: "USD", cycle: .monthly)
+            ],
+            sfSymbol: "magnifyingglass.circle.fill",
+            monogram: "PX",
+            gradientHexes: ["#0B2228", "#164E5B", "#20B2AA"],
+            textHex: "#FFFFFF",
+            accentHex: "#20B2AA"
+        ),
+        BrandPreset(
+            id: "grok",
+            name: "SuperGrok",
+            aliases: ["grok", "supergrok", "xai", "x.ai"],
+            category: "AI",
+            tiers: [
+                BrandTier(id: "supergrok", nameZh: "SuperGrok", nameEn: "SuperGrok", price: 30, currency: "USD", cycle: .monthly),
+                BrandTier(id: "heavy", nameZh: "SuperGrok Heavy", nameEn: "Heavy", price: 300, currency: "USD", cycle: .monthly)
+            ],
+            sfSymbol: "sparkles",
+            monogram: "GK",
+            gradientHexes: ["#0B0B0D", "#23252C", "#484D5C"],
+            textHex: "#FFFFFF",
+            accentHex: "#1D1D1F"
+        ),
+        BrandPreset(
+            id: "poe",
+            name: "Poe",
+            aliases: ["poe", "quora poe"],
+            category: "AI",
+            tiers: [
+                BrandTier(id: "monthly", nameZh: "标准月付", nameEn: "Monthly", price: 19.99, currency: "USD", cycle: .monthly),
+                BrandTier(id: "yearly", nameZh: "标准年付", nameEn: "Yearly", price: 199.99, currency: "USD", cycle: .yearly)
+            ],
+            sfSymbol: "bubble.left.and.bubble.right.fill",
+            monogram: "PO",
+            gradientHexes: ["#1E1B4B", "#4F46E5", "#7C3AED"],
+            textHex: "#FFFFFF",
+            accentHex: "#5B5CE6"
+        ),
+        BrandPreset(
+            id: "windsurf",
+            name: "Windsurf",
+            aliases: ["windsurf", "codeium", "windsurf pro"],
+            category: "AI",
+            tiers: [
+                BrandTier(id: "pro", nameZh: "Pro", nameEn: "Pro", price: 15, currency: "USD", cycle: .monthly),
+                BrandTier(id: "ultimate", nameZh: "Pro Ultimate", nameEn: "Pro Ultimate", price: 60, currency: "USD", cycle: .monthly)
+            ],
+            sfSymbol: "wind",
+            monogram: "WS",
+            gradientHexes: ["#071B26", "#0B4F6C", "#09B6A2"],
+            textHex: "#FFFFFF",
+            accentHex: "#09B6A2"
+        ),
+        BrandPreset(
+            id: "kimi",
+            name: "Kimi",
+            aliases: ["kimi", "moonshot", "月之暗面"],
+            category: "AI",
+            tiers: [
+                BrandTier(id: "monthly", nameZh: "连续包月", nameEn: "Monthly", price: 19, currency: "CNY", cycle: .monthly),
+                BrandTier(id: "pro", nameZh: "专业版", nameEn: "Pro", price: 99, currency: "CNY", cycle: .monthly)
+            ],
+            sfSymbol: "moon.stars.fill",
+            monogram: "KM",
+            gradientHexes: ["#111827", "#1F2937", "#3B82F6"],
+            textHex: "#FFFFFF",
+            accentHex: "#2563EB"
+        ),
+        BrandPreset(
+            id: "doubao",
+            name: "豆包 / 扣子",
+            aliases: ["doubao", "coze", "豆包", "扣子", "字节"],
+            category: "AI",
+            tiers: [
+                BrandTier(id: "doubao_vip", nameZh: "豆包会员", nameEn: "Doubao VIP", price: 25, currency: "CNY", cycle: .monthly),
+                BrandTier(id: "coze_pro", nameZh: "扣子专业版", nameEn: "Coze Pro", price: 69, currency: "CNY", cycle: .monthly)
+            ],
+            sfSymbol: "sparkles",
+            monogram: "豆",
+            gradientHexes: ["#0F2C59", "#1D5DFF", "#60A5FA"],
+            textHex: "#FFFFFF",
+            accentHex: "#1D5DFF"
+        )
+    ]
+
+    private static let socialPresets: [BrandPreset] = [
+        // MARK: Social & Community
+        BrandPreset(
+            id: "x_premium",
+            name: "X Premium",
+            aliases: ["x", "twitter", "x premium", "x.com", "推特", "蓝标", "小蓝鸟"],
+            category: "Social",
+            defaultPrice: 8,
+            defaultCurrency: "USD",
+            defaultCycle: .monthly,
+            tiers: [
+                BrandTier(id: "basic", nameZh: "Basic 基础版", nameEn: "Basic", price: 3, currency: "USD", cycle: .monthly),
+                BrandTier(id: "premium", nameZh: "Premium 蓝标", nameEn: "Premium", price: 8, currency: "USD", cycle: .monthly),
+                BrandTier(id: "premium_plus", nameZh: "Premium+ 无广告", nameEn: "Premium+", price: 40, currency: "USD", cycle: .monthly),
+                BrandTier(id: "premium_yearly", nameZh: "Premium 年付", nameEn: "Premium Yearly", price: 84, currency: "USD", cycle: .yearly)
+            ],
+            sfSymbol: "xmark.seal.fill",
+            monogram: "X",
+            gradientHexes: ["#09090B", "#18181B", "#3F3F46"],
+            textHex: "#FFFFFF",
+            accentHex: "#1D9BF0"
+        ),
+        BrandPreset(
+            id: "telegram",
+            name: "Telegram Premium",
+            aliases: ["telegram", "tg", "电报", "纸飞机"],
+            category: "Social",
+            tiers: [
+                BrandTier(id: "monthly", nameZh: "月付", nameEn: "Monthly", price: 4.99, currency: "USD", cycle: .monthly),
+                BrandTier(id: "yearly", nameZh: "年付", nameEn: "Yearly", price: 35.99, currency: "USD", cycle: .yearly)
+            ],
+            sfSymbol: "paperplane.fill",
+            monogram: "TG",
+            gradientHexes: ["#0A4C7A", "#229ED9", "#54B9E8"],
+            textHex: "#FFFFFF",
+            accentHex: "#229ED9"
+        ),
+        BrandPreset(
+            id: "discord",
+            name: "Discord Nitro",
+            aliases: ["discord", "nitro", "discord nitro"],
+            category: "Social",
+            defaultPrice: 9.99,
+            defaultCurrency: "USD",
+            defaultCycle: .monthly,
+            tiers: [
+                BrandTier(id: "basic", nameZh: "Nitro Basic", nameEn: "Nitro Basic", price: 2.99, currency: "USD", cycle: .monthly),
+                BrandTier(id: "nitro", nameZh: "Nitro 月付", nameEn: "Nitro", price: 9.99, currency: "USD", cycle: .monthly),
+                BrandTier(id: "nitro_yearly", nameZh: "Nitro 年付", nameEn: "Nitro Yearly", price: 99.99, currency: "USD", cycle: .yearly)
+            ],
+            sfSymbol: "headphones.circle.fill",
+            monogram: "DC",
+            gradientHexes: ["#2B2D6E", "#5865F2", "#7983F5"],
+            textHex: "#FFFFFF",
+            accentHex: "#5865F2"
+        ),
+        BrandPreset(
+            id: "linkedin",
+            name: "LinkedIn Premium",
+            aliases: ["linkedin", "领英"],
+            category: "Social",
+            tiers: [
+                BrandTier(id: "career", nameZh: "Career 求职版", nameEn: "Career", price: 29.99, currency: "USD", cycle: .monthly),
+                BrandTier(id: "business", nameZh: "Business 商务版", nameEn: "Business", price: 59.99, currency: "USD", cycle: .monthly)
+            ],
+            sfSymbol: "briefcase.fill",
+            monogram: "in",
+            gradientHexes: ["#003366", "#0A66C2", "#378FE9"],
+            textHex: "#FFFFFF",
+            accentHex: "#0A66C2"
+        ),
+        BrandPreset(
+            id: "reddit",
+            name: "Reddit Premium",
+            aliases: ["reddit", "红迪"],
+            category: "Social",
+            tiers: [
+                BrandTier(id: "monthly", nameZh: "月付", nameEn: "Monthly", price: 5.99, currency: "USD", cycle: .monthly),
+                BrandTier(id: "yearly", nameZh: "年付", nameEn: "Yearly", price: 49.99, currency: "USD", cycle: .yearly)
+            ],
+            sfSymbol: "flame.fill",
+            monogram: "RD",
+            gradientHexes: ["#7A1D00", "#FF4500", "#FF6A33"],
+            textHex: "#FFFFFF",
+            accentHex: "#FF4500"
+        ),
+        BrandPreset(
+            id: "zhihu",
+            name: "知乎盐选",
+            aliases: ["zhihu", "知乎", "盐选", "盐选会员"],
+            category: "Social",
+            tiers: [
+                BrandTier(id: "monthly", nameZh: "连续包月", nameEn: "Monthly", price: 19, currency: "CNY", cycle: .monthly),
+                BrandTier(id: "yearly", nameZh: "年卡", nameEn: "Yearly", price: 198, currency: "CNY", cycle: .yearly)
+            ],
+            sfSymbol: "text.book.closed.fill",
+            monogram: "知",
+            gradientHexes: ["#003D99", "#0066FF", "#4D94FF"],
+            textHex: "#FFFFFF",
+            accentHex: "#0066FF"
+        ),
+        BrandPreset(
+            id: "weibo",
+            name: "微博会员",
+            aliases: ["weibo", "微博", "微博svip", "svip"],
+            category: "Social",
+            tiers: [
+                BrandTier(id: "vip", nameZh: "VIP 月卡", nameEn: "VIP", price: 12, currency: "CNY", cycle: .monthly),
+                BrandTier(id: "svip", nameZh: "SVIP 月卡", nameEn: "SVIP", price: 25, currency: "CNY", cycle: .monthly),
+                BrandTier(id: "svip_yearly", nameZh: "SVIP 年卡", nameEn: "SVIP Yearly", price: 218, currency: "CNY", cycle: .yearly)
+            ],
+            sfSymbol: "eye.circle.fill",
+            monogram: "微",
+            gradientHexes: ["#8F1117", "#E6162D", "#FF8200"],
+            textHex: "#FFFFFF",
+            accentHex: "#E6162D"
+        )
+    ]
+
+    private static let expandedMediaPresets: [BrandPreset] = [
+        // MARK: Expanded Video & Audio
+        BrandPreset(
+            id: "apple_tv",
+            name: "Apple TV+",
+            aliases: ["apple tv", "apple tv+", "appletv"],
+            category: "Apple",
+            tiers: [
+                BrandTier(id: "monthly", nameZh: "月付", nameEn: "Monthly", price: 9.99, currency: "USD", cycle: .monthly),
+                BrandTier(id: "yearly", nameZh: "年付", nameEn: "Yearly", price: 99, currency: "USD", cycle: .yearly)
+            ],
+            sfSymbol: "appletv.fill",
+            monogram: "TV",
+            gradientHexes: ["#0C0C0E", "#1C1C1E", "#3A3A3C"],
+            textHex: "#FFFFFF",
+            accentHex: "#1D1D1F"
+        ),
+        BrandPreset(
+            id: "hbo_max",
+            name: "Max (HBO)",
+            aliases: ["max", "hbo", "hbo max"],
+            category: "Video",
+            defaultPrice: 16.99,
+            defaultCurrency: "USD",
+            defaultCycle: .monthly,
+            tiers: [
+                BrandTier(id: "ads", nameZh: "含广告", nameEn: "With Ads", price: 9.99, currency: "USD", cycle: .monthly),
+                BrandTier(id: "standard", nameZh: "标准无广告", nameEn: "Standard", price: 16.99, currency: "USD", cycle: .monthly),
+                BrandTier(id: "ultimate", nameZh: "Ultimate 4K", nameEn: "Ultimate", price: 20.99, currency: "USD", cycle: .monthly)
+            ],
+            sfSymbol: "play.tv.fill",
+            monogram: "MX",
+            gradientHexes: ["#040B3C", "#002BE7", "#3D63FF"],
+            textHex: "#FFFFFF",
+            accentHex: "#002BE7"
+        ),
+        BrandPreset(
+            id: "ximalaya",
+            name: "喜马拉雅 VIP",
+            aliases: ["ximalaya", "喜马拉雅", "喜马"],
+            category: "Music",
+            tiers: [
+                BrandTier(id: "monthly", nameZh: "连续包月", nameEn: "Monthly", price: 20, currency: "CNY", cycle: .monthly),
+                BrandTier(id: "yearly", nameZh: "年卡", nameEn: "Yearly", price: 198, currency: "CNY", cycle: .yearly)
+            ],
+            sfSymbol: "waveform.circle.fill",
+            monogram: "喜",
+            gradientHexes: ["#8F2A11", "#F86442", "#FF8A65"],
+            textHex: "#FFFFFF",
+            accentHex: "#F86442"
+        ),
+        BrandPreset(
+            id: "qishui_music",
+            name: "汽水音乐 VIP",
+            aliases: ["qishui", "汽水", "汽水音乐", "抖音音乐"],
+            category: "Music",
+            tiers: [
+                BrandTier(id: "monthly", nameZh: "连续包月", nameEn: "Monthly", price: 8, currency: "CNY", cycle: .monthly),
+                BrandTier(id: "yearly", nameZh: "年卡", nameEn: "Yearly", price: 88, currency: "CNY", cycle: .yearly)
+            ],
+            sfSymbol: "music.note",
+            monogram: "汽",
+            gradientHexes: ["#0B2E26", "#00D084", "#34F5C5"],
+            textHex: "#FFFFFF",
+            accentHex: "#00C875"
+        ),
+        BrandPreset(
+            id: "kugou_music",
+            name: "酷狗音乐 VIP",
+            aliases: ["kugou", "酷狗", "酷狗音乐"],
+            category: "Music",
+            tiers: [
+                BrandTier(id: "vip", nameZh: "豪华 VIP", nameEn: "Luxury VIP", price: 15, currency: "CNY", cycle: .monthly),
+                BrandTier(id: "svip", nameZh: "超级 VIP", nameEn: "Super VIP", price: 25, currency: "CNY", cycle: .monthly)
+            ],
+            sfSymbol: "music.quarternote.3",
+            monogram: "酷",
+            gradientHexes: ["#003D80", "#0080FF", "#4DA6FF"],
+            textHex: "#FFFFFF",
+            accentHex: "#0080FF"
+        )
+    ]
+
+    private static let expandedCloudPresets: [BrandPreset] = [
+        // MARK: Expanded Cloud & Security
+        BrandPreset(
+            id: "google_one",
+            name: "Google One",
+            aliases: ["google one", "google drive", "谷歌云盘", "google storage"],
+            category: "Cloud",
+            defaultPrice: 2.99,
+            defaultCurrency: "USD",
+            defaultCycle: .monthly,
+            tiers: [
+                BrandTier(id: "100gb", nameZh: "100GB", nameEn: "100GB", price: 1.99, currency: "USD", cycle: .monthly),
+                BrandTier(id: "200gb", nameZh: "200GB", nameEn: "200GB", price: 2.99, currency: "USD", cycle: .monthly),
+                BrandTier(id: "2tb", nameZh: "2TB", nameEn: "2TB", price: 9.99, currency: "USD", cycle: .monthly),
+                BrandTier(id: "ai_2tb", nameZh: "AI Premium 2TB", nameEn: "AI Premium 2TB", price: 19.99, currency: "USD", cycle: .monthly)
+            ],
+            sfSymbol: "icloud.fill",
+            monogram: "G1",
+            gradientHexes: ["#1A4E8A", "#4285F4", "#34A853"],
+            textHex: "#FFFFFF",
+            accentHex: "#4285F4"
+        ),
+        BrandPreset(
+            id: "aliyun_drive",
+            name: "阿里云盘",
+            aliases: ["aliyun", "aliyundrive", "阿里云盘", "阿里网盘"],
+            category: "Cloud",
+            tiers: [
+                BrandTier(id: "vip", nameZh: "VIP 月卡", nameEn: "VIP", price: 18, currency: "CNY", cycle: .monthly),
+                BrandTier(id: "svip", nameZh: "SVIP 月卡", nameEn: "SVIP", price: 28, currency: "CNY", cycle: .monthly),
+                BrandTier(id: "svip_yearly", nameZh: "SVIP 年卡", nameEn: "SVIP Yearly", price: 288, currency: "CNY", cycle: .yearly)
+            ],
+            sfSymbol: "externaldrive.badge.icloud",
+            monogram: "阿",
+            gradientHexes: ["#2E1E78", "#635BFF", "#8C85FF"],
+            textHex: "#FFFFFF",
+            accentHex: "#635BFF"
+        ),
+        BrandPreset(
+            id: "pan_115",
+            name: "115 网盘",
+            aliases: ["115", "115网盘", "115生活"],
+            category: "Cloud",
+            tiers: [
+                BrandTier(id: "yearly", nameZh: "年费 VIP", nameEn: "Yearly VIP", price: 500, currency: "CNY", cycle: .yearly),
+                BrandTier(id: "monthly", nameZh: "月费 VIP", nameEn: "Monthly VIP", price: 58, currency: "CNY", cycle: .monthly)
+            ],
+            sfSymbol: "cloud.fill",
+            monogram: "115",
+            gradientHexes: ["#0B3A78", "#1677FF", "#4096FF"],
+            textHex: "#FFFFFF",
+            accentHex: "#1677FF"
+        ),
+        BrandPreset(
+            id: "bitwarden",
+            name: "Bitwarden",
+            aliases: ["bitwarden", "密码管理"],
+            category: "Cloud",
+            tiers: [
+                BrandTier(id: "premium", nameZh: "个人 Premium", nameEn: "Premium", price: 10, currency: "USD", cycle: .yearly),
+                BrandTier(id: "families", nameZh: "家庭版 Families", nameEn: "Families", price: 40, currency: "USD", cycle: .yearly)
+            ],
+            sfSymbol: "lock.shield.fill",
+            monogram: "BW",
+            gradientHexes: ["#0B2D6E", "#175DDC", "#4A84F0"],
+            textHex: "#FFFFFF",
+            accentHex: "#175DDC"
+        )
+    ]
+
+    private static let expandedDevPresets: [BrandPreset] = [
+        // MARK: Expanded Dev, Design & Productivity
+        BrandPreset(
+            id: "canva",
+            name: "Canva Pro",
+            aliases: ["canva", "可画", "canva pro"],
+            category: "Dev",
+            tiers: [
+                BrandTier(id: "pro", nameZh: "Pro 月付", nameEn: "Pro Monthly", price: 15, currency: "USD", cycle: .monthly),
+                BrandTier(id: "pro_yearly", nameZh: "Pro 年付", nameEn: "Pro Yearly", price: 120, currency: "USD", cycle: .yearly),
+                BrandTier(id: "cn_yearly", nameZh: "国内版年付", nameEn: "CN Yearly", price: 299, currency: "CNY", cycle: .yearly)
+            ],
+            sfSymbol: "paintpalette.fill",
+            monogram: "Cv",
+            gradientHexes: ["#008C9E", "#00C4CC", "#7D2AE8"],
+            textHex: "#FFFFFF",
+            accentHex: "#00C4CC"
+        ),
+        BrandPreset(
+            id: "capcut",
+            name: "剪映 VIP / CapCut",
+            aliases: ["capcut", "剪映", "剪映vip", "剪映svip"],
+            category: "Dev",
+            tiers: [
+                BrandTier(id: "cn_monthly", nameZh: "剪映 VIP 月卡", nameEn: "CN Monthly", price: 25, currency: "CNY", cycle: .monthly),
+                BrandTier(id: "cn_yearly", nameZh: "剪映 VIP 年卡", nameEn: "CN Yearly", price: 218, currency: "CNY", cycle: .yearly),
+                BrandTier(id: "global_pro", nameZh: "CapCut Pro", nameEn: "CapCut Pro", price: 9.99, currency: "USD", cycle: .monthly)
+            ],
+            sfSymbol: "scissors",
+            monogram: "剪",
+            gradientHexes: ["#111113", "#27272A", "#52525B"],
+            textHex: "#FFFFFF",
+            accentHex: "#18181B"
+        ),
+        BrandPreset(
+            id: "wps",
+            name: "WPS 超级会员",
+            aliases: ["wps", "金山", "wps会员", "wps大会员"],
+            category: "Dev",
+            tiers: [
+                BrandTier(id: "monthly", nameZh: "超级会员月付", nameEn: "Super Monthly", price: 15, currency: "CNY", cycle: .monthly),
+                BrandTier(id: "yearly", nameZh: "超级会员年卡", nameEn: "Super Yearly", price: 148, currency: "CNY", cycle: .yearly),
+                BrandTier(id: "pro_yearly", nameZh: "大会员年卡", nameEn: "Pro Yearly", price: 248, currency: "CNY", cycle: .yearly)
+            ],
+            sfSymbol: "doc.richtext.fill",
+            monogram: "W",
+            gradientHexes: ["#9E1A14", "#EA3B33", "#FF6B57"],
+            textHex: "#FFFFFF",
+            accentHex: "#EA3B33"
+        ),
+        BrandPreset(
+            id: "raycast",
+            name: "Raycast Pro",
+            aliases: ["raycast", "raycast pro", "launcher"],
+            category: "Dev",
+            tiers: [
+                BrandTier(id: "pro", nameZh: "Pro", nameEn: "Pro", price: 8, currency: "USD", cycle: .monthly),
+                BrandTier(id: "pro_ai", nameZh: "Pro + Advanced AI", nameEn: "Pro + AI", price: 16, currency: "USD", cycle: .monthly)
+            ],
+            sfSymbol: "command.square.fill",
+            monogram: "RC",
+            gradientHexes: ["#2A0E12", "#B91C1C", "#FF6363"],
+            textHex: "#FFFFFF",
+            accentHex: "#FF6363"
+        ),
+        BrandPreset(
+            id: "setapp",
+            name: "Setapp",
+            aliases: ["setapp", "mac应用订阅"],
+            category: "Dev",
+            tiers: [
+                BrandTier(id: "mac", nameZh: "Mac 单设备", nameEn: "Mac", price: 9.99, currency: "USD", cycle: .monthly),
+                BrandTier(id: "mac_ios", nameZh: "Mac + iOS", nameEn: "Mac + iOS", price: 12.49, currency: "USD", cycle: .monthly),
+                BrandTier(id: "power", nameZh: "Power User", nameEn: "Power User", price: 14.99, currency: "USD", cycle: .monthly)
+            ],
+            sfSymbol: "square.stack.3d.forward.dottedline.fill",
+            monogram: "SA",
+            gradientHexes: ["#1E1E24", "#4A3F35", "#D4A359"],
+            textHex: "#FFFFFF",
+            accentHex: "#D4A359"
+        ),
+        BrandPreset(
+            id: "jetbrains",
+            name: "JetBrains",
+            aliases: ["jetbrains", "idea", "intellij", "pycharm", "webstorm"],
+            category: "Dev",
+            tiers: [
+                BrandTier(id: "single", nameZh: "单 IDE 月付", nameEn: "Single IDE", price: 16.9, currency: "USD", cycle: .monthly),
+                BrandTier(id: "all", nameZh: "All Products 全家桶", nameEn: "All Products", price: 28.9, currency: "USD", cycle: .monthly)
+            ],
+            sfSymbol: "chevron.left.forwardslash.chevron.right",
+            monogram: "JB",
+            gradientHexes: ["#16161C", "#FE315D", "#F97A12"],
+            textHex: "#FFFFFF",
+            accentHex: "#FE315D"
+        ),
+        BrandPreset(
+            id: "ticktick",
+            name: "滴答清单 / TickTick",
+            aliases: ["ticktick", "滴答清单", "滴答", "todo"],
+            category: "Dev",
+            tiers: [
+                BrandTier(id: "cn_yearly", nameZh: "国内版年付", nameEn: "CN Yearly", price: 139, currency: "CNY", cycle: .yearly),
+                BrandTier(id: "global_yearly", nameZh: "海外版年付", nameEn: "Global Yearly", price: 35.99, currency: "USD", cycle: .yearly)
+            ],
+            sfSymbol: "checkmark.circle.fill",
+            monogram: "滴",
+            gradientHexes: ["#1D3E8A", "#4772FA", "#7EA0FF"],
+            textHex: "#FFFFFF",
+            accentHex: "#4772FA"
+        ),
+        BrandPreset(
+            id: "obsidian",
+            name: "Obsidian Sync",
+            aliases: ["obsidian", "黑曜石", "obsidian sync"],
+            category: "Dev",
+            tiers: [
+                BrandTier(id: "standard", nameZh: "Sync Standard", nameEn: "Standard", price: 4, currency: "USD", cycle: .monthly),
+                BrandTier(id: "plus", nameZh: "Sync Plus", nameEn: "Plus", price: 8, currency: "USD", cycle: .monthly)
+            ],
+            sfSymbol: "diamond.fill",
+            monogram: "OB",
+            gradientHexes: ["#2B124C", "#7C3AED", "#A855F7"],
+            textHex: "#FFFFFF",
+            accentHex: "#7C3AED"
+        )
+    ]
+
+    private static let expandedLifePresets: [BrandPreset] = [
+        // MARK: Expanded Shopping & Life
+        BrandPreset(
+            id: "amazon_prime",
+            name: "Amazon Prime",
+            aliases: ["amazon", "prime", "amazon prime", "亚马逊"],
+            category: "Shopping",
+            tiers: [
+                BrandTier(id: "monthly", nameZh: "月付", nameEn: "Monthly", price: 14.99, currency: "USD", cycle: .monthly),
+                BrandTier(id: "yearly", nameZh: "年付", nameEn: "Yearly", price: 139, currency: "USD", cycle: .yearly)
+            ],
+            sfSymbol: "shippingbox.fill",
+            monogram: "AP",
+            gradientHexes: ["#0B3A5E", "#00A8E1", "#232F3E"],
+            textHex: "#FFFFFF",
+            accentHex: "#00A8E1"
+        ),
+        BrandPreset(
+            id: "meituan",
+            name: "美团神会员",
+            aliases: ["meituan", "美团", "神会员", "美团外卖"],
+            category: "Shopping",
+            tiers: [
+                BrandTier(id: "monthly", nameZh: "月卡", nameEn: "Monthly", price: 15, currency: "CNY", cycle: .monthly),
+                BrandTier(id: "quarterly", nameZh: "季卡", nameEn: "Quarterly", price: 39, currency: "CNY", cycle: .quarterly)
+            ],
+            sfSymbol: "takeoutbag.and.cup.and.straw.fill",
+            monogram: "美",
+            gradientHexes: ["#B88600", "#FFC300", "#FFD43B"],
+            textHex: "#1D1D1F",
+            accentHex: "#F5A623"
+        ),
+        BrandPreset(
+            id: "eleme",
+            name: "饿了么吃货卡",
+            aliases: ["eleme", "饿了么", "超级吃货卡"],
+            category: "Shopping",
+            tiers: [
+                BrandTier(id: "monthly", nameZh: "月卡", nameEn: "Monthly", price: 10, currency: "CNY", cycle: .monthly),
+                BrandTier(id: "yearly", nameZh: "年卡", nameEn: "Yearly", price: 99, currency: "CNY", cycle: .yearly)
+            ],
+            sfSymbol: "bicycle",
+            monogram: "饿",
+            gradientHexes: ["#004E9E", "#0097FF", "#3DB4FF"],
+            textHex: "#FFFFFF",
+            accentHex: "#0097FF"
+        ),
+        BrandPreset(
+            id: "sams_club",
+            name: "山姆会员",
+            aliases: ["sams", "sam's club", "山姆", "山姆会员"],
+            category: "Shopping",
+            tiers: [
+                BrandTier(id: "standard", nameZh: "普通会员", nameEn: "Standard", price: 260, currency: "CNY", cycle: .yearly),
+                BrandTier(id: "plus", nameZh: "卓越会员", nameEn: "Plus", price: 680, currency: "CNY", cycle: .yearly)
+            ],
+            sfSymbol: "cart.fill",
+            monogram: "姆",
+            gradientHexes: ["#003D7A", "#0067A0", "#0093D0"],
+            textHex: "#FFFFFF",
+            accentHex: "#0067A0"
+        ),
+
+        // MARK: Expanded Gaming & Reading/Learning
+        BrandPreset(
+            id: "nintendo_online",
+            name: "Nintendo Switch Online",
+            aliases: ["nintendo", "switch", "nso", "任天堂", "switch会员"],
+            category: "Gaming",
+            tiers: [
+                BrandTier(id: "individual", nameZh: "个人计划", nameEn: "Individual", price: 19.99, currency: "USD", cycle: .yearly),
+                BrandTier(id: "family", nameZh: "家庭计划 (8人)", nameEn: "Family (8)", price: 34.99, currency: "USD", cycle: .yearly),
+                BrandTier(id: "expansion", nameZh: "个人 + 扩展包", nameEn: "Expansion Pack", price: 49.99, currency: "USD", cycle: .yearly)
+            ],
+            sfSymbol: "gamecontroller.fill",
+            monogram: "NS",
+            gradientHexes: ["#8A000C", "#E60012", "#FF3B47"],
+            textHex: "#FFFFFF",
+            accentHex: "#E60012"
+        ),
+        BrandPreset(
+            id: "weread",
+            name: "微信读书",
+            aliases: ["weread", "微信读书", "无限卡", "读书"],
+            category: "Other",
+            tiers: [
+                BrandTier(id: "monthly", nameZh: "付费会员月卡", nameEn: "Monthly", price: 19, currency: "CNY", cycle: .monthly),
+                BrandTier(id: "yearly", nameZh: "付费会员年卡", nameEn: "Yearly", price: 168, currency: "CNY", cycle: .yearly)
+            ],
+            sfSymbol: "book.fill",
+            monogram: "读",
+            gradientHexes: ["#0A3F7A", "#1B88EE", "#4DA6FF"],
+            textHex: "#FFFFFF",
+            accentHex: "#1B88EE"
+        ),
+        BrandPreset(
+            id: "duolingo",
+            name: "Duolingo 多邻国",
+            aliases: ["duolingo", "多邻国", "多邻国super", "多邻国max"],
+            category: "Other",
+            tiers: [
+                BrandTier(id: "super_monthly", nameZh: "Super 月付", nameEn: "Super Monthly", price: 12.99, currency: "USD", cycle: .monthly),
+                BrandTier(id: "super_yearly", nameZh: "Super 年付", nameEn: "Super Yearly", price: 83.99, currency: "USD", cycle: .yearly),
+                BrandTier(id: "max", nameZh: "Max", nameEn: "Max", price: 29.99, currency: "USD", cycle: .monthly)
+            ],
+            sfSymbol: "graduationcap.fill",
+            monogram: "DL",
+            gradientHexes: ["#2A7A00", "#58CC02", "#89E219"],
+            textHex: "#FFFFFF",
+            accentHex: "#58CC02"
         )
     ]
 

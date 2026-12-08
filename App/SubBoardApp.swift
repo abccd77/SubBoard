@@ -43,6 +43,7 @@ final class AppViewModel: ObservableObject {
     @Published var selectedSection: AppSection = .subscriptions
     @Published var pendingEditSubscriptionID: String? = nil
     @Published var statusBanner: String? = nil
+    @Published var isFetchingRates: Bool = false
     @Published var showDesktopStack: Bool
 
     let desktopStackController = DesktopStackWindowController()
@@ -209,6 +210,41 @@ final class AppViewModel: ObservableObject {
     func resetExchangeRates() {
         ledger.exchangeRates = SupportedCurrency.defaultExchangeRates
         save()
+        flashStatus(L10n.isChinese(lang) ? "已恢复最新默认汇率" : "Default exchange rates restored")
+    }
+
+    func fetchLiveExchangeRates() {
+        guard !isFetchingRates else { return }
+        isFetchingRates = true
+        Task { @MainActor in
+            defer { self.isFetchingRates = false }
+            guard let url = URL(string: "https://open.er-api.com/v6/latest/CNY") else { return }
+            do {
+                let (data, response) = try await URLSession.shared.data(from: url)
+                guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
+                    self.flashStatus(L10n.isChinese(self.lang) ? "获取实时汇率失败" : "Failed to fetch live rates")
+                    return
+                }
+                struct ERResponse: Decodable {
+                    let rates: [String: Double]
+                }
+                let decoded = try JSONDecoder().decode(ERResponse.self, from: data)
+                var updated = self.ledger.exchangeRates
+                updated["CNY"] = 1.0
+                for curr in SupportedCurrency.allCases where curr != .CNY {
+                    if let cnyToCurr = decoded.rates[curr.rawValue], cnyToCurr > 0 {
+                        let toCNY = 1.0 / cnyToCurr
+                        let rounded = (toCNY * 10000).rounded() / 10000
+                        updated[curr.rawValue] = rounded
+                    }
+                }
+                self.ledger.exchangeRates = updated
+                self.save()
+                self.flashStatus(L10n.isChinese(self.lang) ? "已同步最新实时汇率" : "Live exchange rates updated")
+            } catch {
+                self.flashStatus(L10n.isChinese(self.lang) ? "网络异常，未能刷新汇率" : "Network error fetching rates")
+            }
+        }
     }
 
     func resetToSampleData() {
