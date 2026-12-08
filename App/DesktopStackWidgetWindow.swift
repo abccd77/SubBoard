@@ -538,22 +538,10 @@ struct DesktopStackWidgetView: View {
                 .opacity(opacity)
                 .zIndex(zOrder)
                 .shadow(
-                    color: Color.black.opacity(rel == 0 ? 0.46 : 0.24),
-                    radius: rel == 0 ? 5 : 4,
+                    color: Color.black.opacity(rel == 0 ? 0.24 : 0.14),
+                    radius: rel == 0 ? 6 : 3.5,
                     x: 0,
-                    y: rel == 0 ? 2 : 2
-                )
-                .shadow(
-                    color: Color.black.opacity(rel == 0 ? 0.36 : 0.14),
-                    radius: rel == 0 ? 18 : 9,
-                    x: 0,
-                    y: rel == 0 ? 10 : 5
-                )
-                .shadow(
-                    color: Color.black.opacity(rel == 0 ? 0.26 : 0),
-                    radius: 7,
-                    x: 0,
-                    y: -3
+                    y: rel == 0 ? 3 : 1.5
                 )
                 .contentShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
                 .onTapGesture {
@@ -808,8 +796,7 @@ struct DesktopStackWidgetView: View {
                 lineWidth: 1.25
             )
         )
-        .shadow(color: Color.black.opacity(0.48), radius: 5, x: 0, y: 2)
-        .shadow(color: Color.black.opacity(0.36), radius: 18, x: 0, y: 10)
+        .shadow(color: Color.black.opacity(0.24), radius: 6, x: 0, y: 3)
         .padding(.horizontal, hPad)
         .padding(.top, topPad)
         .padding(.bottom, bottomPad)
@@ -1059,8 +1046,7 @@ struct DesktopStackWidgetView: View {
                 lineWidth: 1.25
             )
         )
-        .shadow(color: Color.black.opacity(0.42), radius: 5, x: 0, y: 2)
-        .shadow(color: Color.black.opacity(0.30), radius: 18, x: 0, y: 10)
+        .shadow(color: Color.black.opacity(0.22), radius: 6, x: 0, y: 3)
         .contentShape(ticketShape)
         .onTapGesture {
             if items.count > 1 {
