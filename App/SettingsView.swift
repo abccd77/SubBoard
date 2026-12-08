@@ -53,6 +53,34 @@ struct SettingsView: View {
 
                     Divider()
 
+                    HStack(spacing: 14) {
+                        VStack(alignment: .leading, spacing: 3) {
+                            HStack(spacing: 6) {
+                                Image(systemName: viewModel.lockDesktopStackPosition ? "lock.fill" : "lock.open")
+                                    .font(.system(size: 12, weight: .semibold))
+                                    .foregroundStyle(viewModel.lockDesktopStackPosition ? Color.orange : Color.secondary)
+                                Text(L10n.isChinese(lang) ? "禁止移动（锁定桌面位置）" : "Lock Desktop Position (Disable Drag)")
+                                    .font(.system(size: 13, weight: .medium))
+                            }
+                            Text(
+                                L10n.isChinese(lang)
+                                    ? "开启后无法拖动桌面贴片，防止误触位移；点击翻卡、滚轮切换与右下角快捷入口仍正常可用。"
+                                    : "Prevents accidental dragging while keeping click-to-flip, scroll-wheel flipping, and quick buttons fully interactive."
+                            )
+                            .font(.system(size: 11.5))
+                            .foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        Toggle("", isOn: Binding(
+                            get: { viewModel.lockDesktopStackPosition },
+                            set: { viewModel.setDesktopStackPositionLocked($0) }
+                        ))
+                        .labelsHidden()
+                        .toggleStyle(.switch)
+                    }
+
+                    Divider()
+
                     HStack {
                         Text(L10n.t("settings.desktopSize", lang: lang))
                             .font(.system(size: 13, weight: .medium))

@@ -117,6 +117,7 @@ final class DesktopStackWindowController {
         let size = viewModel.ledger.settings.desktopWidgetSize
         if let existing = panel {
             resize(to: size)
+            setPositionLocked(viewModel.lockDesktopStackPosition)
             existing.orderFront(nil)
             return
         }
@@ -134,7 +135,8 @@ final class DesktopStackWindowController {
         newPanel.isOpaque = false
         newPanel.backgroundColor = .clear
         newPanel.hasShadow = false
-        newPanel.isMovableByWindowBackground = true
+        newPanel.isMovableByWindowBackground = !viewModel.lockDesktopStackPosition
+        newPanel.isMovable = !viewModel.lockDesktopStackPosition
         newPanel.becomesKeyOnlyIfNeeded = true
         newPanel.hidesOnDeactivate = false
         newPanel.isReleasedWhenClosed = false
@@ -160,6 +162,11 @@ final class DesktopStackWindowController {
 
         self.panel = newPanel
         newPanel.orderFront(nil)
+    }
+
+    func setPositionLocked(_ locked: Bool) {
+        panel?.isMovableByWindowBackground = !locked
+        panel?.isMovable = !locked
     }
 
     func hide() {
@@ -496,35 +503,57 @@ struct DesktopStackWidgetView: View {
                 let scale: CGFloat = {
                     if rel == 0 { return 1.0 }
                     if rel <= visibleBackCount {
-                        return max(0.84, 1.0 - CGFloat(rel) * 0.035)
+                        return max(0.80, 1.0 - CGFloat(rel) * 0.046)
                     }
-                    return 0.82
+                    return 0.78
                 }()
                 let zOrder: Double = Double(100 - min(rel, 90))
                 let opacity: Double = isVisible ? 1.0 : 0.0
                 let brightness: Double = {
-                    if rel == 0 { return 0.0 }
-                    return max(-0.22, -Double(rel) * 0.055)
+                    if rel == 0 { return 0.02 }
+                    return max(-0.34, -Double(rel) * 0.095)
                 }()
+                let backTiltDegrees: Double = rel == 0 ? 0 : Double(min(rel, 3)) * 4.5
+                let backScrimOpacity: Double = rel == 0 ? 0 : min(0.36, Double(rel) * 0.13)
 
                 cardSurface(
                     card: card,
                     isFront: rel == 0,
+                    depth: rel,
                     indexInDeck: idx,
                     totalCount: count,
-                    cornerRadius: cornerRadius
+                    cornerRadius: cornerRadius,
+                    scrimOpacity: backScrimOpacity
                 )
                 .frame(width: cardWidth, height: cardHeight)
+                .rotation3DEffect(
+                    .degrees(backTiltDegrees),
+                    axis: (x: 1, y: 0, z: 0),
+                    anchor: .top,
+                    perspective: 0.55
+                )
                 .scaleEffect(scale, anchor: .top)
                 .brightness(brightness)
                 .offset(y: yOffset)
                 .opacity(opacity)
                 .zIndex(zOrder)
                 .shadow(
-                    color: Color.black.opacity(rel == 0 ? 0.28 : 0.14),
-                    radius: rel == 0 ? 14 : 7,
+                    color: Color.black.opacity(rel == 0 ? 0.46 : 0.24),
+                    radius: rel == 0 ? 5 : 4,
                     x: 0,
-                    y: rel == 0 ? 7 : 3
+                    y: rel == 0 ? 2 : 2
+                )
+                .shadow(
+                    color: Color.black.opacity(rel == 0 ? 0.36 : 0.14),
+                    radius: rel == 0 ? 18 : 9,
+                    x: 0,
+                    y: rel == 0 ? 10 : 5
+                )
+                .shadow(
+                    color: Color.black.opacity(rel == 0 ? 0.26 : 0),
+                    radius: 7,
+                    x: 0,
+                    y: -3
                 )
                 .contentShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
                 .onTapGesture {
@@ -581,22 +610,31 @@ struct DesktopStackWidgetView: View {
         let headers = L10n.weekdayHeaders(lang: lang)
 
         return ZStack {
-            // Deep obsidian translucent Liquid Glass surface
+            // Deep obsidian translucent Liquid Glass surface with 3D sculpted lighting
             shape.fill(
                 LinearGradient(
                     colors: [
-                        Color(hex: "#14161D").opacity(0.92),
-                        Color(hex: "#1B1E28").opacity(0.88)
+                        Color(hex: "#191C26").opacity(0.95),
+                        Color(hex: "#12141C").opacity(0.92),
+                        Color(hex: "#0B0D12").opacity(0.96)
                     ],
                     startPoint: .topLeading,
                     endPoint: .bottomTrailing
                 )
             )
             shape.fill(
+                RadialGradient(
+                    colors: [Color.white.opacity(0.20), Color.white.opacity(0.04), Color.clear],
+                    center: .topLeading,
+                    startRadius: 8,
+                    endRadius: max(cardW, cardH) * 0.78
+                )
+            )
+            shape.fill(
                 LinearGradient(
-                    colors: [Color.white.opacity(0.14), Color.clear, Color.black.opacity(0.22)],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
+                    colors: [Color.clear, Color.clear, Color.black.opacity(0.38)],
+                    startPoint: .top,
+                    endPoint: .bottom
                 )
             )
 
@@ -763,14 +801,15 @@ struct DesktopStackWidgetView: View {
         .overlay(
             shape.strokeBorder(
                 LinearGradient(
-                    colors: [Color.white.opacity(0.55), Color.white.opacity(0.14), Color.black.opacity(0.28)],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
+                    colors: [Color.white.opacity(0.75), Color.white.opacity(0.20), Color.black.opacity(0.45)],
+                    startPoint: .top,
+                    endPoint: .bottom
                 ),
-                lineWidth: 1.1
+                lineWidth: 1.25
             )
         )
-        .shadow(color: Color.black.opacity(0.28), radius: 14, x: 0, y: 7)
+        .shadow(color: Color.black.opacity(0.48), radius: 5, x: 0, y: 2)
+        .shadow(color: Color.black.opacity(0.36), radius: 18, x: 0, y: 10)
         .padding(.horizontal, hPad)
         .padding(.top, topPad)
         .padding(.bottom, bottomPad)
@@ -1009,14 +1048,19 @@ struct DesktopStackWidgetView: View {
         .overlay(
             ticketShape.stroke(
                 LinearGradient(
-                    colors: [Color.white.opacity(0.55), Color.black.opacity(0.14)],
+                    colors: [
+                        Color.white.opacity(0.82),
+                        Color.white.opacity(0.26),
+                        Color.black.opacity(0.32)
+                    ],
                     startPoint: .topLeading,
                     endPoint: .bottomTrailing
                 ),
-                lineWidth: 1
+                lineWidth: 1.25
             )
         )
-        .shadow(color: Color.black.opacity(0.24), radius: 14, x: 0, y: 7)
+        .shadow(color: Color.black.opacity(0.42), radius: 5, x: 0, y: 2)
+        .shadow(color: Color.black.opacity(0.30), radius: 18, x: 0, y: 10)
         .contentShape(ticketShape)
         .onTapGesture {
             if items.count > 1 {
@@ -1034,24 +1078,44 @@ struct DesktopStackWidgetView: View {
     private func cardSurface(
         card: DesktopStackCard,
         isFront: Bool,
+        depth: Int,
         indexInDeck: Int,
         totalCount: Int,
-        cornerRadius: CGFloat
+        cornerRadius: CGFloat,
+        scrimOpacity: Double
     ) -> some View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
 
         ZStack(alignment: .topLeading) {
             cardGradient(for: card)
 
+            // 1. Studio key-light radial sheen from top-leading for sculpted 3D volume
+            RadialGradient(
+                colors: [
+                    Color.white.opacity(isFront ? 0.34 : 0.14),
+                    Color.white.opacity(isFront ? 0.08 : 0.02),
+                    Color.clear
+                ],
+                center: .topLeading,
+                startRadius: 6,
+                endRadius: 240
+            )
+
+            // 2. Top-bright / bottom-dark directional shading
             LinearGradient(
                 colors: [
-                    Color.white.opacity(0.24),
+                    Color.white.opacity(isFront ? 0.16 : 0.04),
                     Color.clear,
-                    Color.black.opacity(0.26)
+                    Color.black.opacity(isFront ? 0.38 : 0.48)
                 ],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
+                startPoint: .top,
+                endPoint: .bottom
             )
+
+            // 3. Ambient occlusion scrim on receding back cards so front card pops
+            if scrimOpacity > 0 {
+                Color.black.opacity(scrimOpacity)
+            }
 
             switch card {
             case .summary(let monthly, let yearly, let activeCount, let currency):
@@ -1075,18 +1139,36 @@ struct DesktopStackWidgetView: View {
         }
         .clipShape(shape)
         .overlay(
+            // Crisp 3D bevel rim: luminous top edge fading into dark underside
             shape.strokeBorder(
                 LinearGradient(
                     colors: [
-                        Color.white.opacity(0.65),
-                        Color.white.opacity(0.16),
-                        Color.black.opacity(0.28)
+                        Color.white.opacity(isFront ? 0.82 : (depth == 1 ? 0.42 : 0.24)),
+                        Color.white.opacity(isFront ? 0.22 : 0.08),
+                        Color.black.opacity(isFront ? 0.48 : 0.55)
                     ],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
+                    startPoint: .top,
+                    endPoint: .bottom
                 ),
-                lineWidth: 1.1
+                lineWidth: isFront ? 1.3 : 1.0
             )
+        )
+        .overlay(
+            // Subtle inner top specular highlight line for glass thickness
+            shape
+                .inset(by: 1.2)
+                .strokeBorder(
+                    LinearGradient(
+                        colors: [
+                            Color.white.opacity(isFront ? 0.28 : 0.08),
+                            Color.clear,
+                            Color.clear
+                        ],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    ),
+                    lineWidth: 0.75
+                )
         )
     }
 

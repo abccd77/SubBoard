@@ -38,6 +38,7 @@ enum AppSection: String, CaseIterable, Identifiable, Hashable {
 final class AppViewModel: ObservableObject {
     static let shared = AppViewModel()
     private static let desktopStackEnabledKey = "subboard.desktopStack.enabled.v3"
+    private static let desktopStackLockedKey = "subboard.desktopStack.positionLocked.v1"
 
     @Published var ledger: SubscriptionLedger
     @Published var selectedSection: AppSection = .subscriptions
@@ -45,6 +46,7 @@ final class AppViewModel: ObservableObject {
     @Published var statusBanner: String? = nil
     @Published var isFetchingRates: Bool = false
     @Published var showDesktopStack: Bool
+    @Published var lockDesktopStackPosition: Bool
 
     let desktopStackController = DesktopStackWindowController()
     var openMainWindowAction: (() -> Void)?
@@ -57,12 +59,19 @@ final class AppViewModel: ObservableObject {
         } else {
             self.showDesktopStack = UserDefaults.standard.bool(forKey: Self.desktopStackEnabledKey)
         }
+        self.lockDesktopStackPosition = UserDefaults.standard.bool(forKey: Self.desktopStackLockedKey)
     }
 
     func setDesktopStackVisible(_ visible: Bool) {
         showDesktopStack = visible
         UserDefaults.standard.set(visible, forKey: Self.desktopStackEnabledKey)
         desktopStackController.setVisible(visible, viewModel: self)
+    }
+
+    func setDesktopStackPositionLocked(_ locked: Bool) {
+        lockDesktopStackPosition = locked
+        UserDefaults.standard.set(locked, forKey: Self.desktopStackLockedKey)
+        desktopStackController.setPositionLocked(locked)
     }
 
     func resetDesktopStackPosition() {
@@ -473,6 +482,14 @@ private struct MenuBarMenuContent: View {
             )
         )
 
+        Toggle(
+            L10n.isChinese(lang) ? "锁定桌面位置（禁止拖动）" : "Lock Desktop Position",
+            isOn: Binding(
+                get: { viewModel.lockDesktopStackPosition },
+                set: { viewModel.setDesktopStackPositionLocked($0) }
+            )
+        )
+
         Menu(L10n.t("settings.desktopSize", lang: lang)) {
             ForEach(DesktopWidgetSize.allCases) { sz in
                 Button {
@@ -599,9 +616,11 @@ struct MainContentView: View {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(L10n.t("app.title", lang: lang))
                         .font(.system(size: 15, weight: .bold, design: .rounded))
+                        .lineLimit(1)
                     Text(L10n.t("app.subtitle", lang: lang))
                         .font(.system(size: 11, weight: .medium))
                         .foregroundStyle(.secondary)
+                        .lineLimit(1)
                 }
                 Spacer()
             }
@@ -663,24 +682,47 @@ struct MainContentView: View {
                 .padding(.vertical, 9)
                 .liquidGlassSurface(cornerRadius: 11)
 
-                HStack(spacing: 6) {
-                    Image(systemName: "square.stack.3d.down.forward.fill")
-                        .font(.system(size: 11.5))
-                        .foregroundStyle(Color.accentColor)
-                    Text(L10n.isChinese(lang) ? "桌面滚轮叠卡" : "Desktop Stack")
-                        .font(.system(size: 11.5, weight: .medium))
-                        .lineLimit(1)
-                    Spacer()
-                    Toggle("", isOn: Binding(
-                        get: { viewModel.showDesktopStack },
-                        set: { viewModel.setDesktopStackVisible($0) }
-                    ))
-                    .labelsHidden()
-                    .toggleStyle(.switch)
-                    .controlSize(.mini)
+                VStack(spacing: 6) {
+                    HStack(spacing: 6) {
+                        Image(systemName: "square.stack.3d.down.forward.fill")
+                            .font(.system(size: 11.5))
+                            .foregroundStyle(Color.accentColor)
+                        Text(L10n.isChinese(lang) ? "桌面滚轮叠卡" : "Desktop Stack")
+                            .font(.system(size: 11.5, weight: .medium))
+                            .lineLimit(1)
+                        Spacer()
+                        Toggle("", isOn: Binding(
+                            get: { viewModel.showDesktopStack },
+                            set: { viewModel.setDesktopStackVisible($0) }
+                        ))
+                        .labelsHidden()
+                        .toggleStyle(.switch)
+                        .controlSize(.mini)
+                    }
+
+                    if viewModel.showDesktopStack {
+                        Divider()
+                            .opacity(0.5)
+                        HStack(spacing: 6) {
+                            Image(systemName: viewModel.lockDesktopStackPosition ? "lock.fill" : "lock.open")
+                                .font(.system(size: 11))
+                                .foregroundStyle(viewModel.lockDesktopStackPosition ? Color.orange : Color.secondary)
+                            Text(L10n.isChinese(lang) ? "禁止移动" : "Lock Position")
+                                .font(.system(size: 11.5, weight: .medium))
+                                .lineLimit(1)
+                            Spacer()
+                            Toggle("", isOn: Binding(
+                                get: { viewModel.lockDesktopStackPosition },
+                                set: { viewModel.setDesktopStackPositionLocked($0) }
+                            ))
+                            .labelsHidden()
+                            .toggleStyle(.switch)
+                            .controlSize(.mini)
+                        }
+                    }
                 }
                 .padding(.horizontal, 10)
-                .padding(.vertical, 6)
+                .padding(.vertical, 7)
                 .liquidGlassSurface(cornerRadius: 10)
 
                 Button {
